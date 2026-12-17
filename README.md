@@ -1,6 +1,13 @@
 # 告诉我！！！0还是1 (Tell Me!!! 0 or 1)
 
 <p align="center">
+  <img src="https://img.shields.io/badge/防AI瞎猜乱改-3行大白话对齐-orange" alt="防AI瞎猜乱改" />
+  <img src="https://img.shields.io/badge/极简拍板-回1开工_%7C_回0取消-brightgreen" alt="回1开工回0取消" />
+  <img src="https://img.shields.io/badge/日常闲聊-零打扰-blue" alt="日常闲聊零打扰" />
+  <img src="https://img.shields.io/badge/双模式-许愿模式_%7C_程序员模式-purple" alt="双模式" />
+</p>
+
+<p align="center">
   <strong>面向许愿式编程 Agent 的轻量双模式确认门 Skill · 少猜错，少返工，省 Token</strong><br>
   <strong>A lightweight dual-mode confirmation gate skill for vibe-coding agents — less guesswork, less rework, fewer wasted tokens.</strong>
 </p>
