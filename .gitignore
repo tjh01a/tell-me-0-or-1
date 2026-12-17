@@ -1,0 +1,16 @@
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Packaging artifacts (keep binaries out of git history)
+dist/
+*.zip
+*.skill
+
+# Local temp / tooling
+*.log
+*.tmp
+.venv/
+__pycache__/
+node_modules/
