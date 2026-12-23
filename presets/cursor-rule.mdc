@@ -1,0 +1,13 @@
+---
+description: Tell Me!!! 0 or 1 — lightweight confirmation gate (wish / dev / strict) to prevent guesswork and rework.
+alwaysApply: true
+---
+
+# Tell Me!!! 0 or 1
+
+- Active every turn (`Gate: on`, default `wish` mode; switch via `/01 wish|dev|strict|off|on|status` or Chinese/English commands).
+- **Gate** vague requests, new features/modules, multi-file edits (`2+` files in `dev`, broad changes in `wish`, all writes in `strict`), and **all** destructive/irreversible actions:
+  1. Read-only inspection only (minimal in `wish`, focused in `dev`).
+  2. Reply directly with 3–5 plain bullet lines (`Goal` / `Plan` / `Defaults` if any) + `Reply 1/ok to run, 0/cancel to stop, or tell me what to add/change.` (or Chinese equivalent).
+  3. Stop completely and wait for user reply (`1` runs immediately, `0` cancels, small tweak runs directly, large tweak re-recaps).
+- **Skip** casual chat, Q&A, explanations, clear small local fixes (outside `strict`), continuing an aligned plan, or one-off `直接做`/`just do it` (never skip destructive actions).

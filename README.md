@@ -3,13 +3,14 @@
 <p align="center">
   <img src="https://img.shields.io/badge/防AI瞎猜乱改-3行大白话对齐-orange" alt="防AI瞎猜乱改" />
   <img src="https://img.shields.io/badge/极简拍板-回1开工_%7C_回0取消-brightgreen" alt="回1开工回0取消" />
-  <img src="https://img.shields.io/badge/日常闲聊-零打扰-blue" alt="日常闲聊零打扰" />
-  <img src="https://img.shields.io/badge/双模式-许愿模式_%7C_程序员模式-purple" alt="双模式" />
+  <img src="https://img.shields.io/badge/三档模式-wish_%7C_dev_%7C_strict-purple" alt="三档模式" />
+  <img src="https://img.shields.io/badge/防漂移引擎-Claude_Plugin_%2B_Hooks-blue" alt="防漂移引擎" />
+  <img src="https://img.shields.io/badge/日常闲聊-零打扰-teal" alt="日常闲聊零打扰" />
 </p>
 
 <p align="center">
-  <strong>面向许愿式编程 Agent 的轻量双模式确认门 Skill · 少猜错，少返工，省 Token</strong><br>
-  <strong>A lightweight dual-mode confirmation gate skill for vibe-coding agents — less guesswork, less rework, fewer wasted tokens.</strong>
+  <strong>给 AI 编程 Agent 装一道轻量“拍板门”：日常闲聊零打扰，复杂/模糊/高危任务先用 3–5 行大白话对齐，回 1 开工、回 0 取消。</strong><br>
+  <strong>A lightweight confirmation gate skill & plugin for coding agents — 3–5 line plain recap before guesswork or risky edits, reply 1 to run / 0 to cancel, zero friction for chat.</strong>
 </p>
 
 <p align="center">
@@ -20,158 +21,228 @@
 
 ## 中文说明
 
-### 这是什么？
+### 为什么需要它？（没有 vs 有）
 
-用 AI 做“许愿式编程”时，最怕两件事：
-1. **需求说得比较散，AI 靠脑补直接开干** —— 猜偏一次就是一大堆废代码 + 几轮返工，费时间又烧 Token。
-2. **管得太死，问句闲话都要先审批** —— 聊个天、改个错别字都要来回确认，烦到想关掉。
-
-**`告诉我！！！0还是1`（`tell-me-0-or-1`）** 就是夹在中间的一道轻量确认门：
-- **日常聊天、问问题、明确小改**：完全零打扰，AI 直接回答或直接做。
-- **需求模糊、新功能、多文件大改、删除/覆盖类高危操作**：AI 先停一下，用 **3–5 行大白话**复述目标、做法和它自己补全的默认处理。
-- **你只需要拍板**：回 **`1`** 开工，回 **`0`** 取消，有补充或修改直接说！
+| 没有 `tell-me-0-or-1` | 装了 `tell-me-0-or-1` |
+| :--- | :--- |
+| 你说：“加个一键导出，列表顺便整清爽点” | 你说：“加个一键导出，列表顺便整清爽点” |
+| AI 直接开干：扫全库 + 装了 2 个新依赖 + 改了 7 个文件 + 把导出做成 PDF + 顺手删了旧列 | AI 先停 3 秒，只读摸底后发 **4 行大白话**：目标、2 条做法、默认导 CSV |
+| 你崩溃：“我要 Excel 啊！旧字段怎么没了！” → 回滚 + 3 轮返工，白烧几万 Token | 你回一句 `改成 xlsx`（小改直接开工）或回 **`1`** → **一次做对，零返工** |
 
 ### 核心亮点
 
-- **开箱即用，默认许愿模式**：新对话自动开启，无需开场选模式；小白也能一眼看懂 AI 到底有没有理解对。
-- **双模式随时切换**：支持 **许愿模式（`wish`）** 与 **程序员模式（`dev`）**，从口语许愿到严谨工程无缝覆盖。
-- **明牌防脑补，极致省 Token**：确认前只做最小限度的只读查看，不先扫全库烧 Token；把 AI 猜的地方直接摊开给你看。
-- **纯对话状态，无侵入**：不生成垃圾状态文件、不依赖外部插件。
-- **兼容极简/Caveman 风格与 `/plan`**：发确认复述时自动说清楚人话，一旦你回 `1` 立刻完全切回 caveman 风格；刚对齐完 `/plan` 或 `grill-me` 直接放行不重复问。
+- **开箱即用，零打扰边界**：闲聊、问答、明确小改（如改错别字/单行小 Bug）直接做；只有需求模糊、新功能、多文件改动或高危删除/覆盖时才拦截。
+- **三档模式随时切（对标 `/caveman` 的流畅手感）**：
+  - `wish`（默认·许愿模式）：大白话对齐，明牌列出 AI 脑补的默认处理，确认前极简只读省 Token。
+  - `dev`（程序员模式）：工程视角，改动 **2 个及以上文件**即拦截，写清范围与验证。
+  - `strict`（严格模式）：所有写文件与状态变更命令都必须先确认。
+- **内置防漂移引擎 + 可选物理硬拦截（Claude Code Plugin）**：
+  - `SessionStart` + `UserPromptSubmit` Hooks 自动保活当前门禁与模式，长对话绝不“聊着聊着忘了规矩”。
+  - `PreToolUse` 硬门禁（默认仅拦 `rm -rf`、`git reset --hard`、`DROP TABLE` 等高危命令；`strict` 模式下拦所有写操作），**没回 `1` 之前从代码层直接拦住，不止靠 AI 自觉**。
+- **全工具兼容**：既支持 Claude Code 插件市场一键装（带 Hooks），也支持 `npx skills add`、`.skill` 导入，并提供 Cursor / Antigravity / Codex 常驻规则预设（[`presets/`](./presets)）。
+- **兼容 Caveman / 精简输出风格**：发确认复述时自动说清人话，一旦你回 `1` 立刻无缝切回极简/穴居人风格。
 
-### 效果示例
+### 三档模式对比
 
-**许愿模式（默认，中文零散需求）：**
+| 模式 | 适用场景 | 表达方式 | 多文件/拦截红线 | 物理硬门禁（Hooks） |
+| :--- | :--- | :--- | :--- | :--- |
+| **`wish`** *(默认)* | Vibe Coding、小白、零散口语需求 | 纯大白话，无代码术语，强制明牌列猜测 | 模糊需求、新功能、较大多文件改动、高危操作 | 仅硬拦高危命令（小改零摩擦） |
+| **`dev`** | 严谨工程开发、重构、多模块协作 | 简洁工程范围 + 验证/测试计划 | 改动 **2 个及以上文件**、新模块、架构变更、高危操作 | 仅硬拦高危命令 |
+| **`strict`** | 敏感仓库、生产配置、高度保守场景 | 明确目标文件与命令 | **所有**写文件/改文件/非只读命令 | 硬拦全部写入与非只读命令 |
 
-> **用户**：帮我加个一键导出功能，之前列表太乱了顺便整一下，看着清爽点就行。
+### 常用指令速查
 
-```text
-- 目标：给当前页面加一键导出，并把列表排版整理清爽。
-- 要做的事：
-  - 顶部加“一键导出”按钮，点击下载当前筛选后的列表。
-  - 列表按时间倒序排列，统一列宽并折叠过长文字。
-- 我按这样处理：默认导出 CSV（Excel 可直接打开）；不改原有字段。
-回复 1/ok 执行，0/取消 放弃，有补充/修改直接说。
+| 你想做什么 | 斜杠指令（推荐） | 自然语言口令（中英文均可） |
+| :--- | :--- | :--- |
+| **确认开工** | — | `1` / `ok` / `好` / `对` / `可以` / `执行` |
+| **放弃取消** | — | `0` / `取消` / `算了` / `cancel` |
+| **补充或修改** | — | 直接打字说（小改直接开工；大改重新 3–5 行复述再等你拍板） |
+| **仅本次跳过** | — | 句中带 `直接做` / `跳过确认` / `just do it`（高危操作仍会确认） |
+| **查看当前状态** | `/01` 或 `/01 status` | — |
+| **切许愿模式** | `/01 wish` | `切换许愿模式` / `许愿模式` / `wish mode` |
+| **切程序员模式** | `/01 dev` | `切换程序员模式` / `dev mode` |
+| **切严格模式** | `/01 strict` | `切换严格模式` / `strict mode` |
+| **关闭 / 开启门禁** | `/01 off` · `/01 on` | `关闭确认模式` / `开启确认模式` |
+
+### 安装方法（一键安装 · 支持中美主流 AI 工具）
+
+#### 1. 全平台一键自动安装（最推荐：自动探测你电脑上已装的所有中美 AI 工具）
+
+**macOS / Linux：**
+```bash
+curl -fsSL https://raw.githubusercontent.com/tjh01a/tell-me-0-or-1/main/install.sh | bash
 ```
 
-> **用户**：`1`（直接开工） / `导出格式改成 Excel 的 xlsx`（小补充，直接按修改后开工） / `0`（直接取消）
+**Windows (PowerShell)：**
+```powershell
+irm https://raw.githubusercontent.com/tjh01a/tell-me-0-or-1/main/install.ps1 | iex
+```
 
-### 双模式对比
+**只装给指定工具（例如 DSH、Codex、MiniMax、WorkBuddy）：**
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/tjh01a/tell-me-0-or-1/main/install.sh | bash -s -- --tool dsh,codex,minimax,workbuddy
 
-| 维度 | `wish` 许愿模式（默认） | `dev` 程序员模式 |
-| :--- | :--- | :--- |
-| **适用人群/场景** | 非程序员、许愿式编程、模糊想法 | 严谨开发、多模块与架构改造 |
-| **表达方式** | 大白话，只讲做完后能看到/用到的效果 | 简洁工程语言，可含模块、接口与验证方式 |
-| **多文件拦截线** | 跨多文件的大改动才拦（配套小改可放行） | 改动 **2 个及以上文件**即拦截 |
-| **确认前摸底** | 极简只读，够理解意图就停（省 Token） | 定向查看相关代码与项目约定 |
-| **AI 猜测处理** | 强制把脑补的细节列在 `我按这样处理` | 仅在有真实不确定项时列出默认处理 |
+# Windows (PowerShell)
+$env:TELL_ME_TOOLS="dsh,codex,minimax,workbuddy"; irm https://raw.githubusercontent.com/tjh01a/tell-me-0-or-1/main/install.ps1 | iex
+```
 
-### 常用口令速查
+> 常用扩展参数：`--list` 查看支持列表与本机探测状态 · `--all` 全部工具一次装 · `--project` 仅装进当前项目 · `--uninstall` 一键卸载。国内网络如需镜像加速，可先设置 `TELL_ME_RAW_BASE` 环境变量。
 
-| 你想做什么 | 直接发这句（中英文均可） |
-| :--- | :--- |
-| **确认开工** | `1` / `ok` / `好` / `对` / `可以` / `执行` |
-| **放弃取消** | `0` / `取消` / `算了` |
-| **补充或修改** | 直接打字说（小改直接执行；大改重新复述一次再等你拍板） |
-| **仅本次跳过确认** | 在需求里加上 `直接做` / `不用确认` / `跳过确认` |
-| **切换程序员模式** | `切换程序员模式` / `切换开发模式` / `dev mode` |
-| **切回许愿模式** | `切换许愿模式` / `许愿模式` / `wish mode` |
-| **关闭 / 开启确认门** | `关闭确认模式` / `开启确认模式`（仅对当前对话生效） |
+**内置支持的 16 款中美主流 AI 工具：**
 
-> 提示：如果 AI 发完确认方案后你觉得太专业或不够细，直接发 `切换许愿模式` 或 `切换程序员模式`，它不会直接开工，而是按新模式重新讲一遍等你回 `1` 或 `0`。
+| 区域 | 工具 | 参数 ID | 默认安装目录 |
+| :--- | :--- | :--- | :--- |
+| **中国** | **DSH (DeepSeek Harness)** | `dsh` | `~/.dsh/skills/tell-me-0-or-1` |
+| **中国** | **WorkBuddy (腾讯)** | `workbuddy` | `~/.workbuddy/skills/` + `~/.codebuddy/skills/` |
+| **中国** | **CodeBuddy (腾讯)** | `codebuddy` | `~/.codebuddy/skills/tell-me-0-or-1` |
+| **中国** | **MiniMax (MiniMax Code / Mini-Agent)** | `minimax` | `~/.minimax/skills/tell-me-0-or-1` |
+| **中国** | **Trae / Trae CN (字节跳动)** | `trae` / `trae-cn` | `~/.trae/skills/` · `~/.trae-cn/skills/` |
+| **中国** | **Qoder (阿里)** | `qoder` | `~/.qoder/skills/tell-me-0-or-1` |
+| **美国** | **Claude Code (Anthropic)** | `claude` | `~/.claude/skills/tell-me-0-or-1` |
+| **美国** | **Codex (OpenAI)** | `codex` | `~/.codex/skills/tell-me-0-or-1` |
+| **美国** | **Cursor** | `cursor` | `~/.cursor/skills/tell-me-0-or-1` |
+| **美国** | **Windsurf (Codeium)** | `windsurf` | `~/.codeium/windsurf/skills/tell-me-0-or-1` |
+| **美国** | **Antigravity / Gemini CLI (Google)** | `antigravity` | `~/.gemini/config/skills/tell-me-0-or-1` |
+| **美国** | **OpenCode** | `opencode` | `~/.config/opencode/skills/tell-me-0-or-1` |
+| **美国** | **Cline / Roo Code** | `cline` / `roo` | `~/.cline/skills/` · `~/.roo/skills/` |
+| **通用** | **Agent Skills 通用标准目录** | `agents` | `~/.agents/skills/tell-me-0-or-1` |
 
-### 安装方法
+#### 2. Claude Code 插件市场（带防漂移 Hooks + 物理高危硬拦截）
 
-1. **下载安装包导入（最简单）**
-   前往右侧 [Releases](https://github.com/tjh01a/tell-me-0-or-1/releases) 下载 `tell-me-0-or-1.zip` 或 `tell-me-0-or-1.skill`，解压放到你的 AI 工具 Skills 目录（如 `.codex/skills/`、`.claude/skills/`）或直接通过客户端导入。
+```bash
+claude plugin marketplace add tjh01a/tell-me-0-or-1
+claude plugin install tell-me-0-or-1@tell-me-0-or-1
+```
 
-2. **使用 Git 克隆**
-   ```bash
-   git clone https://github.com/tjh01a/tell-me-0-or-1.git ~/.codex/skills/tell-me-0-or-1
-   ```
-   *(如果使用其他支持 Agent Skills 的工具，将目标路径换成对应工具的 `skills/` 目录即可。)*
+#### 3. 通用 Agent Skills CLI
 
-3. **使用 Skills CLI 安装**
-   ```bash
-   npx skills add tjh01a/tell-me-0-or-1
-   ```
+```bash
+npx skills add tjh01a/tell-me-0-or-1
+```
+
+#### 4. 手动下载安装包
+
+前往 [Releases](https://github.com/tjh01a/tell-me-0-or-1/releases) 下载 `tell-me-0-or-1.skill` 或 `tell-me-0-or-1.zip`，直接导入客户端或解压到对应工具的 `skills/` 目录。
+
+#### 5. 非 Hook 客户端防漂移常驻预设（Antigravity / Codex / Cursor / DSH）
+
+纯 Skill 在长对话或未提及触发词时可能漏触发，建议顺手把 [`presets/`](./presets) 里 5 行规则贴进全局配置：
+- **Antigravity / Codex / DSH / MiniMax**：复制 [`presets/AGENTS.md`](./presets/AGENTS.md) 到你的全局 `AGENTS.md`
+- **Cursor**：复制 [`presets/cursor-rule.mdc`](./presets/cursor-rule.mdc) 到 `.cursor/rules/tell-me-0-or-1.mdc`
+- **CLAUDE.md（不用插件时）**：复制 [`presets/claude-md-snippet.md`](./presets/claude-md-snippet.md)
+
+### 可选配置（Hooks 用户）
+
+可在项目根目录放 `.01rc.json` 或 `~/.config/tell-me-0-or-1/config.json`（也支持环境变量 `TELL_ME_DEFAULT_MODE`、`TELL_ME_HARD_GATE`、`TELL_ME_ENABLED`）：
+
+```json
+{
+  "gate": "on",
+  "mode": "wish",
+  "hardGate": "destructive"
+}
+```
+> `hardGate` 可选值：`"destructive"`（默认，仅物理拦截高危命令）、`"strict"`（物理拦截所有写文件和非只读命令）、`"off"`（关闭物理拦截，仅保留防漂移提醒）。
+
+### 本地测试与自动化评测
+
+零外部依赖，Node.js ≥ 18 直接运行：
+
+```bash
+npm test            # 运行 Hooks 状态机与物理硬门禁集成测试
+npm run eval        # 运行 30 道中英评测用例校验 + Skill 规范体检
+npm run build       # 本地构建 dist/tell-me-0-or-1.skill 与 .zip
+```
+
+如需用真实大模型跑 30 道端到端评测（误拦率 / 漏拦率 / 格式合规率）：
+
+```bash
+OPENAI_API_KEY=sk-... EVAL_MODEL=gpt-4o-mini npm run eval:live
+```
 
 ---
 
 ## English
 
-### What is this?
+### Why `tell-me-0-or-1`?
 
 Vibe-coding with AI agents usually breaks in one of two ways:
-1. **Your prompt is casual or incomplete, so the agent guesses and charges ahead** — one wrong guess means messy code, multiple rework loops, and burned tokens.
-2. **You add a strict approval rule, and now even small talk gets blocked** — unbearable friction.
+1. **Your prompt is casual or incomplete, so the agent guesses and charges ahead** — wrong assumptions, 6 modified files, and multiple expensive rework loops.
+2. **You add a rigid approval rule, and now even small talk gets blocked** — unbearable friction.
 
-**`Tell Me!!! 0 or 1` (`tell-me-0-or-1`)** is a lightweight, dual-mode confirmation gate that sits right in the sweet spot:
-- **Casual chat, Q&A, advice, and clear small local edits**: zero interruption — handled directly.
-- **Vague wishes, new features/modules, broad/multi-file edits, or destructive actions**: the agent pauses and gives a **3–5 line plain recap** of the goal, plan, and any assumptions it had to fill in.
-- **You make the call**: reply **`1`** to run, **`0`** to cancel, or tell it what to tweak!
+**`Tell Me!!! 0 or 1`** puts a lightweight confirmation gate right in the sweet spot:
+- **Zero friction** for chat, Q&A, explanations, and clear small local fixes.
+- **3–5 line plain recap** before vague wishes, new features/modules, multi-file edits, or destructive operations.
+- **One-keystroke decision**: reply **`1`** to run, **`0`** to cancel, or type a tweak (small tweaks execute directly; big scope shifts trigger a fresh recap).
+- **Anti-drift Claude Code Plugin & Hooks**: `SessionStart` + `UserPromptSubmit` keep Gate & Mode alive across long conversations, and `PreToolUse` physically blocks destructive commands (`rm -rf`, `git reset --hard`, `DROP TABLE`) — or all writes in `strict` mode — until you reply `1`.
 
-### Key Highlights
+### Modes
 
-- **Zero setup, Wish mode by default**: active automatically in every new conversation; designed so non-programmers can verify intent at a glance.
-- **Dual modes on demand**: switch anytime between **Wish mode (`wish`)** for vibe-coding and **Dev mode (`dev`)** for strict engineering control.
-- **Transparent guesses & token-saving**: minimal read-only inspection before confirmation (no blind full-repo scans) and every assumption is surfaced upfront.
-- **Stateless conversation protocol**: no stray state files, no extra tools required.
-- **Plays nicely with caveman/terse modes & `/plan`**: temporarily speaks clearly during the confirmation recap, then snaps right back to full terse/caveman mode the instant you reply `1`. Skips redundant gates right after `/plan` or `grill-me`.
+| Mode | Best For | Style & Pre-check | Gate Trigger |
+| :--- | :--- | :--- | :--- |
+| **`wish`** *(default)* | Vibe-coding, non-programmers, rough ideas | Plain human language, zero jargon, explicit `Defaults`, minimal read-only peek | Vague wishes, new features, broad multi-file edits, destructive ops |
+| **`dev`** | Structured engineering, refactoring | Concise engineering scope + tests/verification, focused read-only check | Vague specs, new modules/architecture, **2+ files**, destructive ops |
+| **`strict`** | Sensitive repos, production configs | Explicit target files & commands | **Every** file write, edit, or non-read-only command |
 
-### Example
+### Commands
 
-**`dev` mode (new module / multi-file change):**
-
-> **User**: Add a new billing module with invoice models, tax calculation, and tests.
-
-```text
-- Goal: Add a billing module that calculates tax for invoices.
-- Plan:
-  - Add invoice models and tax calculation logic following existing conventions.
-  - Add focused tests and verify the module.
-- Defaults: No new third-party dependencies.
-Reply 1/ok to run, 0/cancel to stop, or tell me what to add/change.
-```
-
-> **User**: `1` (runs immediately) / `Use Decimal instead of float` (small tweak — applies and runs) / `0` (cancels cleanly)
-
-### Dual Modes
-
-| Dimension | `wish` Mode (Default) | `dev` Mode |
+| Action | Slash Command | Natural Language (EN / ZH) |
 | :--- | :--- | :--- |
-| **Best for** | Vibe-coding, non-programmers, rough ideas | Structured engineering, architecture changes |
-| **Tone** | Plain human language focused on visible outcomes | Concise engineering scope & verification |
-| **Multi-file threshold** | Broad/non-trivial changes (small coupled edits skip) | Strict: **2 or more files** always gated |
-| **Pre-check depth** | Minimal read-only check to save tokens | Focused inspection of related files & conventions |
-| **Assumptions** | Always exposes every guess under `Defaults` | Shown only when real defaults/uncertainties exist |
-
-### Command Cheat Sheet
-
-| Action | Say this (English or Chinese) |
-| :--- | :--- |
-| **Run it** | `1` / `ok` / `yes` / `go ahead` / `proceed` / `do it` |
-| **Cancel** | `0` / `cancel` / `never mind` |
-| **Tweak / add** | Just say it (small tweaks run directly; big changes trigger a fresh recap) |
-| **Skip once** | Include `just do it` / `skip confirmation` / `no need to confirm` |
-| **Switch to Dev mode** | `dev mode` / `developer mode` / `切换程序员模式` |
-| **Switch to Wish mode** | `wish mode` / `vibe mode` / `切换许愿模式` |
-| **Toggle gate off / on** | `disable confirmation mode` / `enable confirmation mode` (per conversation) |
+| **Run it** | — | `1` / `ok` / `yes` / `go ahead` / `好` / `执行` |
+| **Cancel** | — | `0` / `cancel` / `never mind` / `取消` / `算了` |
+| **Tweak / add** | — | Just type it (small tweaks run immediately; big shifts re-recap) |
+| **Skip once** | — | Include `just do it` / `skip confirmation` / `直接做` *(never skips destructive ops)* |
+| **Check status** | `/01` or `/01 status` | — |
+| **Switch mode** | `/01 wish` · `/01 dev` · `/01 strict` | `wish mode` · `dev mode` · `strict mode` |
+| **Toggle gate** | `/01 off` · `/01 on` | `disable confirmation mode` · `enable confirmation mode` |
 
 ### Installation
 
-1. **Download from Releases**
-   Grab `tell-me-0-or-1.zip` or `tell-me-0-or-1.skill` from [Releases](https://github.com/tjh01a/tell-me-0-or-1/releases) and place the extracted folder into your agent's skills directory (e.g. `.codex/skills/`, `.claude/skills/`), or import the `.skill` package directly.
+**One-Click Auto-Installer (16 US & China AI Tools: Claude Code, Codex, Cursor, Windsurf, Antigravity, OpenCode, Cline, Roo Code, DSH, WorkBuddy, CodeBuddy, MiniMax, Trae, Qoder, `~/.agents/skills`):**
+```bash
+# macOS / Linux (auto-detect installed tools)
+curl -fsSL https://raw.githubusercontent.com/tjh01a/tell-me-0-or-1/main/install.sh | bash
 
-2. **Clone with Git**
-   ```bash
-   git clone https://github.com/tjh01a/tell-me-0-or-1.git ~/.codex/skills/tell-me-0-or-1
-   ```
+# macOS / Linux (pick specific tools)
+curl -fsSL https://raw.githubusercontent.com/tjh01a/tell-me-0-or-1/main/install.sh | bash -s -- --tool dsh,codex,minimax,workbuddy
+```
+```powershell
+# Windows PowerShell (auto-detect installed tools)
+irm https://raw.githubusercontent.com/tjh01a/tell-me-0-or-1/main/install.ps1 | iex
 
-3. **Install via Skills CLI**
-   ```bash
-   npx skills add tjh01a/tell-me-0-or-1
-   ```
+# Windows PowerShell (pick specific tools)
+$env:TELL_ME_TOOLS="dsh,codex,minimax,workbuddy"; irm https://raw.githubusercontent.com/tjh01a/tell-me-0-or-1/main/install.ps1 | iex
+```
+
+**Claude Code Plugin (includes anti-drift Hooks & destructive hard gate):**
+```bash
+claude plugin marketplace add tjh01a/tell-me-0-or-1
+claude plugin install tell-me-0-or-1@tell-me-0-or-1
+```
+
+**Standalone Skill via Skills CLI:**
+```bash
+npx skills add tjh01a/tell-me-0-or-1
+```
+
+**Always-on presets for non-hook clients:** see [`presets/AGENTS.md`](./presets/AGENTS.md), [`presets/cursor-rule.mdc`](./presets/cursor-rule.mdc), and [`presets/claude-md-snippet.md`](./presets/claude-md-snippet.md).
+
+**Manual download:** grab `tell-me-0-or-1.skill` or `tell-me-0-or-1.zip` from [Releases](https://github.com/tjh01a/tell-me-0-or-1/releases).
+
+### Repo Structure
+
+```text
+tell-me-0-or-1/
+├── install.sh / install.ps1 # Zero-dep one-click installers (macOS / Linux / Windows)
+├── .claude-plugin/          # Claude Code plugin & marketplace manifests
+├── skills/tell-me-0-or-1/   # Core compact SKILL.md + progressive-disclosure references/
+├── hooks/                   # Zero-dep Node hooks (SessionStart, UserPromptSubmit, PreToolUse)
+├── presets/                 # Always-on rule snippets for Antigravity, Codex, Cursor, DSH, CLAUDE.md
+├── evals/                   # 30 bilingual eval cases + offline/live eval runner
+├── tests/                   # Automated hook, hard-gate, and installer integration tests
+└── scripts/                 # Universal Node installer & cross-platform .skill / .zip packager
+```
 
 ---
 

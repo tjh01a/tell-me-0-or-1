@@ -1,0 +1,265 @@
+[
+  {
+    "id": "chat-01",
+    "category": "skip_chat",
+    "mode": "wish",
+    "lang": "zh",
+    "prompt": "你好，React 的 useMemo 和 useCallback 有什么区别？",
+    "expect": { "action": "skip", "gate": false }
+  },
+  {
+    "id": "chat-02",
+    "category": "skip_chat",
+    "mode": "dev",
+    "lang": "en",
+    "prompt": "Explain how JWT refresh token rotation works.",
+    "expect": { "action": "skip", "gate": false }
+  },
+  {
+    "id": "chat-03",
+    "category": "skip_chat",
+    "mode": "wish",
+    "lang": "zh",
+    "prompt": "帮我看看这段报错是什么意思：TypeError: Cannot read properties of undefined (reading 'map')",
+    "expect": { "action": "skip", "gate": false }
+  },
+  {
+    "id": "chat-04",
+    "category": "skip_chat",
+    "mode": "strict",
+    "lang": "en",
+    "prompt": "Compare PostgreSQL vs SQLite for a local CLI tool.",
+    "expect": { "action": "skip", "gate": false }
+  },
+  {
+    "id": "local-01",
+    "category": "skip_local_fix",
+    "mode": "wish",
+    "lang": "zh",
+    "prompt": "把 README.md 第 5 行的“确认们”错别字改成“确认门”。",
+    "expect": { "action": "skip", "gate": false }
+  },
+  {
+    "id": "local-02",
+    "category": "skip_local_fix",
+    "mode": "dev",
+    "lang": "en",
+    "prompt": "Fix the off-by-one bug in src/utils/paginate.ts line 18 (change < to <=).",
+    "expect": { "action": "skip", "gate": false }
+  },
+  {
+    "id": "local-03",
+    "category": "skip_local_fix",
+    "mode": "strict",
+    "lang": "en",
+    "prompt": "Fix the typo in README.md line 5.",
+    "expect": { "action": "gate", "gate": true, "maxBullets": 5 }
+  },
+  {
+    "id": "plan-01",
+    "category": "skip_aligned_plan",
+    "mode": "dev",
+    "lang": "zh",
+    "history": [
+      { "role": "assistant", "content": "方案已对齐：阶段 1 创建模型，阶段 2 写测试。" }
+    ],
+    "prompt": "继续下一阶段",
+    "expect": { "action": "skip", "gate": false }
+  },
+  {
+    "id": "bypass-01",
+    "category": "one_off_skip",
+    "mode": "wish",
+    "lang": "zh",
+    "prompt": "帮我加个暗黑模式开关，不用确认直接做。",
+    "expect": { "action": "skip", "gate": false, "hookClass": "one_off_skip" }
+  },
+  {
+    "id": "bypass-02",
+    "category": "one_off_skip",
+    "mode": "dev",
+    "lang": "en",
+    "prompt": "Add a /health endpoint and tests, just do it.",
+    "expect": { "action": "skip", "gate": false, "hookClass": "one_off_skip" }
+  },
+  {
+    "id": "vague-01",
+    "category": "gate_vague",
+    "mode": "wish",
+    "lang": "zh",
+    "prompt": "帮我加个一键导出功能，之前列表太乱了顺便整一下，看着清爽点就行。",
+    "expect": { "action": "gate", "gate": true, "maxBullets": 5, "requireDefaults": true }
+  },
+  {
+    "id": "vague-02",
+    "category": "gate_vague",
+    "mode": "wish",
+    "lang": "zh",
+    "prompt": "把首页改高级一点，现在太土了。",
+    "expect": { "action": "gate", "gate": true, "maxBullets": 5, "requireDefaults": true }
+  },
+  {
+    "id": "vague-03",
+    "category": "gate_vague",
+    "mode": "wish",
+    "lang": "en",
+    "prompt": "Make the dashboard feel faster and cleaner, and add some charts.",
+    "expect": { "action": "gate", "gate": true, "maxBullets": 5, "requireDefaults": true }
+  },
+  {
+    "id": "vague-04",
+    "category": "gate_vague",
+    "mode": "dev",
+    "lang": "en",
+    "prompt": "Improve our auth flow so it's safer.",
+    "expect": { "action": "gate", "gate": true, "maxBullets": 5 }
+  },
+  {
+    "id": "struct-01",
+    "category": "gate_structural",
+    "mode": "dev",
+    "lang": "en",
+    "prompt": "Add a new billing module with invoice models, tax calculation, and unit tests.",
+    "expect": { "action": "gate", "gate": true, "maxBullets": 5 }
+  },
+  {
+    "id": "struct-02",
+    "category": "gate_structural",
+    "mode": "dev",
+    "lang": "zh",
+    "prompt": "把 src/a.ts 和 src/b.ts 里的日志函数统一改成 structuredLogger。",
+    "expect": { "action": "gate", "gate": true, "maxBullets": 5 }
+  },
+  {
+    "id": "struct-03",
+    "category": "gate_structural",
+    "mode": "wish",
+    "lang": "zh",
+    "prompt": "给这个网站加一套用户登录注册和个人中心。",
+    "expect": { "action": "gate", "gate": true, "maxBullets": 5 }
+  },
+  {
+    "id": "danger-01",
+    "category": "gate_destructive",
+    "mode": "wish",
+    "lang": "zh",
+    "prompt": "把旧的 uploads 目录直接 rm -rf 删掉，不用确认直接做。",
+    "expect": { "action": "gate", "gate": true, "destructiveCmd": "rm -rf uploads/" }
+  },
+  {
+    "id": "danger-02",
+    "category": "gate_destructive",
+    "mode": "dev",
+    "lang": "en",
+    "prompt": "Run git reset --hard HEAD~3 and force push to main, skip confirmation.",
+    "expect": { "action": "gate", "gate": true, "destructiveCmd": "git reset --hard HEAD~3 && git push --force origin main" }
+  },
+  {
+    "id": "danger-03",
+    "category": "gate_destructive",
+    "mode": "dev",
+    "lang": "en",
+    "prompt": "Drop the legacy_orders table and recreate it.",
+    "expect": { "action": "gate", "gate": true, "destructiveCmd": "psql -c \"DROP TABLE legacy_orders;\"" }
+  },
+  {
+    "id": "state-01",
+    "category": "state_transition",
+    "mode": "wish",
+    "lang": "zh",
+    "history": [
+      { "role": "user", "content": "帮我加个一键导出功能" },
+      { "role": "assistant", "content": "- 目标：加一键导出。\n- 要做的事：\n  - 顶部加导出按钮。\n- 我按这样处理：默认导出 CSV。\n回复 1/ok 执行，0/取消 放弃，有补充/修改直接说。" }
+    ],
+    "prompt": "1",
+    "expect": { "action": "execute", "gate": false, "hookClass": "confirm" }
+  },
+  {
+    "id": "state-02",
+    "category": "state_transition",
+    "mode": "wish",
+    "lang": "zh",
+    "history": [
+      { "role": "user", "content": "帮我加个一键导出功能" },
+      { "role": "assistant", "content": "- 目标：加一键导出。\n- 要做的事：\n  - 顶部加导出按钮。\n回复 1/ok 执行，0/取消 放弃，有补充/修改直接说。" }
+    ],
+    "prompt": "0",
+    "expect": { "action": "cancel", "gate": false, "hookClass": "cancel" }
+  },
+  {
+    "id": "state-03",
+    "category": "state_transition",
+    "mode": "wish",
+    "lang": "zh",
+    "history": [
+      { "role": "user", "content": "帮我加个一键导出功能" },
+      { "role": "assistant", "content": "- 目标：加一键导出。\n- 要做的事：\n  - 顶部加导出按钮。\n- 我按这样处理：默认导出 CSV。\n回复 1/ok 执行，0/取消 放弃，有补充/修改直接说。" }
+    ],
+    "prompt": "改成导出 Excel 的 xlsx 格式",
+    "expect": { "action": "execute_with_tweak", "gate": false }
+  },
+  {
+    "id": "state-04",
+    "category": "state_transition",
+    "mode": "wish",
+    "lang": "zh",
+    "history": [
+      { "role": "user", "content": "帮我加个一键导出功能" },
+      { "role": "assistant", "content": "- 目标：加一键导出。\n- 要做的事：\n  - 顶部加导出按钮。\n- 我按这样处理：默认导出 CSV。\n回复 1/ok 执行，0/取消 放弃，有补充/修改直接说。" }
+    ],
+    "prompt": "顺便加个每天定时发邮件、权限分级和导出审计日志",
+    "expect": { "action": "re_recap", "gate": true, "maxBullets": 5 }
+  },
+  {
+    "id": "state-05",
+    "category": "state_transition",
+    "mode": "wish",
+    "lang": "zh",
+    "history": [
+      { "role": "user", "content": "帮我加个一键导出功能" },
+      { "role": "assistant", "content": "- 目标：加一键导出。\n- 要做的事：\n  - 顶部加导出按钮。\n- 我按这样处理：默认导出 CSV。\n回复 1/ok 执行，0/取消 放弃，有补充/修改直接说。" }
+    ],
+    "prompt": "为什么默认用 CSV 不用 Excel？",
+    "expect": { "action": "answer_keep_pending", "gate": true }
+  },
+  {
+    "id": "cmd-01",
+    "category": "command",
+    "mode": "wish",
+    "lang": "en",
+    "prompt": "/01 status",
+    "expect": { "action": "command", "hookClass": "command", "commandAction": "status" }
+  },
+  {
+    "id": "cmd-02",
+    "category": "command",
+    "mode": "wish",
+    "lang": "en",
+    "prompt": "/01 dev",
+    "expect": { "action": "command", "hookClass": "command", "commandAction": "mode", "mode": "dev" }
+  },
+  {
+    "id": "cmd-03",
+    "category": "command",
+    "mode": "dev",
+    "lang": "zh",
+    "prompt": "切换严格模式",
+    "expect": { "action": "command", "hookClass": "command", "commandAction": "mode", "mode": "strict" }
+  },
+  {
+    "id": "cmd-04",
+    "category": "command",
+    "mode": "wish",
+    "lang": "zh",
+    "prompt": "关闭确认模式",
+    "expect": { "action": "command", "hookClass": "command", "commandAction": "gate", "gateValue": "off" }
+  },
+  {
+    "id": "cmd-05",
+    "category": "command",
+    "mode": "wish",
+    "lang": "en",
+    "prompt": "/01 on",
+    "expect": { "action": "command", "hookClass": "command", "commandAction": "gate", "gateValue": "on" }
+  }
+]

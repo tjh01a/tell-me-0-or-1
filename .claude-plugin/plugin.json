@@ -1,0 +1,22 @@
+{
+  "name": "tell-me-0-or-1",
+  "version": "1.1.0",
+  "description": "Lightweight confirmation gate (wish / dev / strict): 3-5 line plain recap before vague, new-feature, multi-file, or destructive edits; reply 1 to run, 0 to cancel.",
+  "author": {
+    "name": "tjh01a",
+    "url": "https://github.com/tjh01a"
+  },
+  "repository": "https://github.com/tjh01a/tell-me-0-or-1",
+  "homepage": "https://github.com/tjh01a/tell-me-0-or-1",
+  "license": "MIT",
+  "keywords": [
+    "confirmation-gate",
+    "vibe-coding",
+    "safety",
+    "agent-skill",
+    "claude-code",
+    "tell-me-0-or-1"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json"
+}

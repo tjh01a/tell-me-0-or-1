@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run hook unit & integration tests
+        run: npm test
+      - name: Run offline eval & integrity checks
+        run: npm run eval
+      - name: Build .skill and .zip packages
+        run: npm run build
