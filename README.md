@@ -21,7 +21,23 @@
 
 ## 中文说明
 
-### 为什么需要它？（没有 vs 有）
+### 为什么需要它？
+
+用 AI 写代码、做“许愿式编程（Vibe Coding）”时，几乎每个人都会踩中这 **3 个坑**：
+
+1. **需求说得比较口语，AI 靠脑补直接开干（疯狂返工 + 烧 Token）**
+   你只是随口提了一句想法，AI 不会停下来确认，直接按自己的猜测扫全库、装依赖、一口气改七八个文件。只要猜偏一个细节，就要回滚代码、反复解释、返工三四轮，时间全耗在擦屁股上，Token 也白烧一大截。
+2. **高危操作“手太快”，出事难挽回**
+   涉及删文件、覆盖旧代码、重置 Git 历史或操作数据库时，AI 理解错一句话就可能直接跑 `rm -rf`、`git reset --hard`、`DROP TABLE`，轻则丢半天进度，重则直接丢数据。
+3. **规则写得太死，问句闲话都要审批（烦到直接卸载）**
+   很多人试过在系统提示词里写“做任何事之前都要先问我”，结果聊个天、问个报错、改个错别字都要先点确认，节奏全被打断，用两天就关掉了。
+
+**`告诉我！！！0还是1`（`tell-me-0-or-1`）** 就是专门卡在中间的轻量确认门：
+- **日常闲聊、技术问答、明确小改**：完全零打扰，AI 直接回答或直接动手，绝不多废话。
+- **模糊需求、新功能、多文件改动、高危操作**：AI 先停下来做最小限度的只读查看，用 **3–5 行大白话**摊开「目标是什么、准备怎么改、它自己补全了哪些默认处理」。
+- **10 秒极简拍板**：你觉得没问题就回 **`1`** 立刻开工；不想做就回 **`0`** 干净取消；有小改动直接说一句（比如“改成导出 xlsx”），AI 直接按新要求开工，不重复啰嗦。
+
+#### 实际体验对比（没有 vs 有）
 
 | 没有 `tell-me-0-or-1` | 装了 `tell-me-0-or-1` |
 | :--- | :--- |
@@ -29,18 +45,33 @@
 | AI 直接开干：扫全库 + 装了 2 个新依赖 + 改了 7 个文件 + 把导出做成 PDF + 顺手删了旧列 | AI 先停 3 秒，只读摸底后发 **4 行大白话**：目标、2 条做法、默认导 CSV |
 | 你崩溃：“我要 Excel 啊！旧字段怎么没了！” → 回滚 + 3 轮返工，白烧几万 Token | 你回一句 `改成 xlsx`（小改直接开工）或回 **`1`** → **一次做对，零返工** |
 
+#### 真实对话效果
+
+> **用户**：帮我加个一键导出功能，之前列表太乱了顺便整一下，看着清爽点就行。
+
+```text
+- 目标：给当前页面加一键导出，并把列表排版整理清爽。
+- 要做的事：
+  - 顶部加“一键导出”按钮，点击下载当前筛选后的列表。
+  - 列表按时间倒序排列，统一列宽并折叠过长文字。
+- 我按这样处理：默认导出 CSV（Excel 可直接打开）；不改原有字段。
+回复 1/ok 执行，0/取消 放弃，有补充/修改直接说。
+```
+
+> **你只需要回**：`1`（立即开工） / `改成导出 xlsx`（直接按修改后开工） / `0`（直接取消）
+
 ### 核心亮点
 
 - **开箱即用，零打扰边界**：闲聊、问答、明确小改（如改错别字/单行小 Bug）直接做；只有需求模糊、新功能、多文件改动或高危删除/覆盖时才拦截。
-- **三档模式随时切（对标 `/caveman` 的流畅手感）**：
+- **三档模式随时切**：
   - `wish`（默认·许愿模式）：大白话对齐，明牌列出 AI 脑补的默认处理，确认前极简只读省 Token。
   - `dev`（程序员模式）：工程视角，改动 **2 个及以上文件**即拦截，写清范围与验证。
   - `strict`（严格模式）：所有写文件与状态变更命令都必须先确认。
 - **内置防漂移引擎 + 可选物理硬拦截（Claude Code Plugin）**：
   - `SessionStart` + `UserPromptSubmit` Hooks 自动保活当前门禁与模式，长对话绝不“聊着聊着忘了规矩”。
   - `PreToolUse` 硬门禁（默认仅拦 `rm -rf`、`git reset --hard`、`DROP TABLE` 等高危命令；`strict` 模式下拦所有写操作），**没回 `1` 之前从代码层直接拦住，不止靠 AI 自觉**。
-- **全工具兼容**：既支持 Claude Code 插件市场一键装（带 Hooks），也支持 `npx skills add`、`.skill` 导入，并提供 Cursor / Antigravity / Codex 常驻规则预设（[`presets/`](./presets)）。
-- **兼容 Caveman / 精简输出风格**：发确认复述时自动说清人话，一旦你回 `1` 立刻无缝切回极简/穴居人风格。
+- **全工具兼容**：既支持 Claude Code 插件市场一键装（带 Hooks），也支持全平台一键安装脚本覆盖中美 16 款常用 AI 工具，并提供 Cursor / Antigravity / Codex 等常驻规则预设（[`presets/`](./presets)）。
+- **兼容精简输出风格**：发确认复述时自动切换为清晰完整的大白话，避免信息压缩导致误读；你确认后立即恢复原有的回复风格。
 
 ### 三档模式对比
 
@@ -167,15 +198,22 @@ OPENAI_API_KEY=sk-... EVAL_MODEL=gpt-4o-mini npm run eval:live
 
 ### Why `tell-me-0-or-1`?
 
-Vibe-coding with AI agents usually breaks in one of two ways:
-1. **Your prompt is casual or incomplete, so the agent guesses and charges ahead** — wrong assumptions, 6 modified files, and multiple expensive rework loops.
-2. **You add a rigid approval rule, and now even small talk gets blocked** — unbearable friction.
+Vibe-coding with AI agents usually breaks in one of three ways:
+1. **Your prompt is casual or incomplete, so the agent guesses and charges ahead** — scanning the whole repo, installing unexpected packages, editing 6+ files on the wrong assumption, and trapping you in expensive rework loops.
+2. **Destructive actions happen too fast** — a slight misunderstanding can trigger `rm -rf`, `git reset --hard`, or `DROP TABLE` before you can stop it.
+3. **Rigid approval rules ruin the flow** — asking for confirmation on casual questions or one-line typo fixes creates unbearable friction until you turn it off.
 
 **`Tell Me!!! 0 or 1`** puts a lightweight confirmation gate right in the sweet spot:
 - **Zero friction** for chat, Q&A, explanations, and clear small local fixes.
-- **3–5 line plain recap** before vague wishes, new features/modules, multi-file edits, or destructive operations.
-- **One-keystroke decision**: reply **`1`** to run, **`0`** to cancel, or type a tweak (small tweaks execute directly; big scope shifts trigger a fresh recap).
+- **3–5 line plain recap** before vague wishes, new features/modules, multi-file edits, or destructive operations — surfacing the goal, plan, and every hidden assumption upfront.
+- **One-keystroke decision**: reply **`1`** to run, **`0`** to cancel, or type a quick tweak (small tweaks execute directly; big scope shifts trigger a fresh recap).
 - **Anti-drift Claude Code Plugin & Hooks**: `SessionStart` + `UserPromptSubmit` keep Gate & Mode alive across long conversations, and `PreToolUse` physically blocks destructive commands (`rm -rf`, `git reset --hard`, `DROP TABLE`) — or all writes in `strict` mode — until you reply `1`.
+
+| Without `tell-me-0-or-1` | With `tell-me-0-or-1` |
+| :--- | :--- |
+| You: *"Add one-click export and clean up the messy table."* | You: *"Add one-click export and clean up the messy table."* |
+| Agent charges ahead: scans repo, adds 2 deps, edits 7 files, exports PDF, drops old columns. | Agent pauses 3s, inspects read-only, and sends a **4-line plain recap** (goal, 2 steps, default CSV). |
+| You: *"I wanted Excel and needed those columns!"* → revert + 3 rework rounds. | You reply `Use xlsx` (runs directly) or **`1`** → **right on the first try**. |
 
 ### Modes
 
